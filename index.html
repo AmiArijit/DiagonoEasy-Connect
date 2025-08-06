@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiagnoEasy Connect</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    
+</head>
+<body>
+    <div class="notification-bar" id="notificationBar"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-heartbeat"></i> DiagnoEasy Connect</h1>
+            <p>Smart, Inclusive, and Transparent Home Care</p>
+        </div>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="auth-card">
+            <div class="login-tabs">
+                <button class="tab-btn active" onclick="switchTab('patient')">Patient/Family</button>
+                <button class="tab-btn" onclick="switchTab('admin')">Admin/Receptionist</button>
+            </div>
+
+            <div id="patientLogin">
+                <h2 style="margin-bottom: 20px; color: #333;">Patient Login</h2>
+                <div class="form-group">
+                    <label>Service Type</label>
+                    <select id="serviceType">
+                        <option value="">Select Service</option>
+                        <option value="home-visit">Home Visit</option>
+                        <option value="physiotherapy">Physiotherapy</option>
+                        <option value="nursing">Nursing Care</option>
+                        <option value="lab-test">Lab Test</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="patientName" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="patientPhone" placeholder="Enter phone number">
+                </div>
+                <button class="btn" onclick="sendOTP('patient')">Send OTP</button>
+                
+                <div id="otpSection" class="hidden">
+                    <div class="form-group">
+                        <label>Enter OTP</label>
+                        <input type="text" id="otpCode" placeholder="Enter 6-digit OTP">
+                    </div>
+                    <button class="btn" onclick="verifyOTP('patient')">Verify OTP</button>
+                    <button class="btn" onclick="voiceOTPConfirmation()" style="background: #28a745;">Voice Confirmation</button>
+                </div>
+            </div>
+
+            <div id="adminLogin" class="hidden">
+                <h2 style="margin-bottom: 20px; color: #333;">Admin Login</h2>
+                <div class="form-group">
+                    <label>Admin ID</label>
+                    <input type="text" id="adminId" placeholder="Enter admin ID">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="adminPhone" placeholder="Enter phone number">
+                </div>
+                <button class="btn" onclick="sendOTP('admin')">Send OTP</button>
+                
+                <div id="adminOtpSection" class="hidden">
+                    <div class="form-group">
+                        <label>Enter OTP</label>
+                        <input type="text" id="adminOtpCode" placeholder="Enter 6-digit OTP">
+                    </div>
+                    <button class="btn" onclick="verifyOTP('admin')">Verify OTP</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Dashboard -->
+        <div id="patientDashboard" class="hidden">
+            <div class="dashboard-card">
+                <h2 style="color: #333; margin-bottom: 20px;">Welcome, <span id="welcomeName"></span>!</h2>
+                
+                <button class="btn btn-emergency" onclick="emergencyCall()">
+                    <i class="fas fa-exclamation-triangle"></i> EMERGENCY - Call Now
+                </button>
+
+                <div class="dashboard-grid">
+                    <div class="feature-card" onclick="showReminders()">
+                        <i class="fas fa-bell"></i>
+                        <h3>Reminders</h3>
+                        <p>Medicine & appointment reminders</p>
+                    </div>
+
+                    <div class="feature-card" onclick="showBookings()">
+                        <i class="fas fa-calendar-check"></i>
+                        <h3>Recent Bookings</h3>
+                        <p>Last 3 bookings & appointments</p>
+                    </div>
+
+                    <div class="feature-card" onclick="trackService()">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3>Service Tracking</h3>
+                        <p>Real-time provider location</p>
+                    </div>
+
+                    <div class="feature-card" onclick="showServices()">
+                        <i class="fas fa-list"></i>
+                        <h3>Service Menu</h3>
+                        <p>Book services with transparent pricing</p>
+                    </div>
+
+                    <div class="feature-card" onclick="showFeedback()">
+                        <i class="fas fa-star"></i>
+                        <h3>Feedback</h3>
+                        <p>Rate and review services</p>
+                    </div>
+
+                    <div class="feature-card" onclick="medicineRecommendation()">
+                        <i class="fas fa-pills"></i>
+                        <h3>Medicine Guide</h3>
+                        <p>Basic medicine recommendations</p>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="logout()" style="background: #6c757d; margin-top: 20px;">Logout</button>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" class="hidden">
+            <div class="dashboard-card">
+                <h2 style="color: #333; margin-bottom: 20px;">Admin Dashboard</h2>
+
+                <div class="emergency-alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Emergency Alert:</strong> 2 active emergency calls pending
+                </div>
+
+                <div class="admin-section">
+                    <h3><i class="fas fa-user-plus"></i> Patient Registration</h3>
+                    <div class="form-group">
+                        <input type="text" placeholder="Patient Name" id="newPatientName">
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" placeholder="Phone Number" id="newPatientPhone">
+                    </div>
+                    <div class="form-group">
+                        <select id="newPatientService">
+                            <option value="">Select Service Type</option>
+                            <option value="home-visit">Home Visit</option>
+                            <option value="physiotherapy">Physiotherapy</option>
+                            <option value="nursing">Nursing Care</option>
+                            <option value="lab-test">Lab Test</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="registerPatient()">Register Patient</button>
+                </div>
+
+                <div class="admin-section">
+                    <h3><i class="fas fa-calendar-alt"></i> Schedule Management</h3>
+                    <div class="reminder-item">
+                        <div class="reminder-time">Today, 2:00 PM</div>
+                        <div>Mrs. Sharma - Medicine Reminder (Diabetes)</div>
+                    </div>
+                    <div class="reminder-item">
+                        <div class="reminder-time">Tomorrow, 10:00 AM</div>
+                        <div>Mr. Kumar - Re-checkup Reminder</div>
+                    </div>
+                    <button class="btn" onclick="manageSchedules()">Manage All Schedules</button>
+                </div>
+
+                <div class="admin-section">
+                    <h3><i class="fas fa-map-marked-alt"></i> Service Provider Tracking</h3>
+                    <div style="background: #e9ecef; padding: 15px; border-radius: 8px;">
+                        <p><strong>Dr. Patel:</strong> En route to patient (ETA: 15 mins)</p>
+                        <p><strong>Nurse Rita:</strong> At patient location</p>
+                        <p><strong>Lab Tech:</strong> Collecting samples</p>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="logout()" style="background: #6c757d; margin-top: 20px;">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Control Button -->
+    <button class="voice-control" onclick="startVoiceControl()" title="Voice Control">
+        <i class="fas fa-microphone"></i>
+    </button>
+
+    <!-- Modals -->
+    <div class="modal" id="reminderModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('reminderModal')">&times;</span>
+            <h3><i class="fas fa-bell"></i> Your Reminders</h3>
+            <div class="reminder-item">
+                <div class="reminder-time">Today, 8:00 AM</div>
+                <div>Take Diabetes Medicine - Metformin</div>
+            </div>
+            <div class="reminder-item">
+                <div class="reminder-time">Today, 2:00 PM</div>
+                <div>Blood pressure medicine - Amlodipine</div>
+            </div>
+            <div class="reminder-item">
+                <div class="reminder-time">Tomorrow, 10:00 AM</div>
+                <div>Re-checkup appointment with Dr. Sharma</div>
+            </div>
+            <div class="reminder-item">
+                <div class="reminder-time">Friday, 3:00 PM</div>
+                <div>Physiotherapy session</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('bookingModal')">&times;</span>
+            <h3><i class="fas fa-calendar-check"></i> Recent Bookings</h3>
+            <div class="booking-item">
+                <div>
+                    <strong>Home Visit - Dr. Patel</strong><br>
+                    <small>July 18, 2025 - 2:00 PM</small>
+                </div>
+                <span class="status-badge status-completed">Completed</span>
+            </div>
+            <div class="booking-item">
+                <div>
+                    <strong>Lab Test - Blood Test</strong><br>
+                    <small>July 17, 2025 - 9:00 AM</small>
+                </div>
+                <span class="status-badge status-completed">Completed</span>
+            </div>
+            <div class="booking-item">
+                <div>
+                    <strong>Physiotherapy Session</strong><br>
+                    <small>July 19, 2025 - 4:00 PM</small>
+                </div>
+                <span class="status-badge status-pending">Scheduled</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="trackingModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('trackingModal')">&times;</span>
+            <h3><i class="fas fa-map-marker-alt"></i> Service Tracking</h3>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 15px 0;">
+                <h4>Dr. Rajesh Patel - Cardiologist</h4>
+                <p><i class="fas fa-phone"></i> +91-9876543210</p>
+                <p><i class="fas fa-map-marker-alt"></i> Currently 2.5 km away</p>
+                <p><i class="fas fa-clock"></i> ETA: 15 minutes</p>
+                <div style="background: #cce5ff; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                    <small><strong>Status:</strong> En route to your location</small>
+                </div>
+            </div>
+            <button class="btn">Call Provider</button>
+        </div>
+    </div>
+
+    <div class="modal" id="servicesModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('servicesModal')">&times;</span>
+            <h3><i class="fas fa-list"></i> Available Services</h3>
+            <div class="service-menu">
+                <div class="service-item" onclick="bookService('home-visit')">
+                    <i class="fas fa-home" style="font-size: 2em; color: #667eea; margin-bottom: 10px;"></i>
+                    <h4>Home Visit</h4>
+                    <div class="service-price">₹500</div>
+                    <p>Doctor consultation at home</p>
+                </div>
+                <div class="service-item" onclick="bookService('lab-test')">
+                    <i class="fas fa-flask" style="font-size: 2em; color: #667eea; margin-bottom: 10px;"></i>
+                    <h4>Lab Test</h4>
+                    <div class="service-price">₹300</div>
+                    <p>Blood test & sample collection</p>
+                </div>
+                <div class="service-item" onclick="bookService('physiotherapy')">
+                    <i class="fas fa-dumbbell" style="font-size: 2em; color: #667eea; margin-bottom: 10px;"></i>
+                    <h4>Physiotherapy</h4>
+                    <div class="service-price">₹400</div>
+                    <p>Physical therapy session</p>
+                </div>
+                <div class="service-item" onclick="bookService('nursing')">
+                    <i class="fas fa-user-nurse" style="font-size: 2em; color: #667eea; margin-bottom: 10px;"></i>
+                    <h4>Nursing Care</h4>
+                    <div class="service-price">₹600</div>
+                    <p>Professional nursing assistance</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
